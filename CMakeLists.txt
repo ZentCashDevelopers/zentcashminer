@@ -1,5 +1,5 @@
 # We need 3.8 for set(CMAKE_CXX_STANDARD 17)
-cmake_minimum_required(VERSION 3.8)
+cmake_minimum_required(VERSION 3.10)
 
 project(zentcashminer LANGUAGES CXX)
 
