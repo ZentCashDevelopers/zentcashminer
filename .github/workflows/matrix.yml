@@ -60,20 +60,22 @@ jobs:
            sudo update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-8  1000
            clang --version         
 
-      - name: Install CUDA
-        if: matrix.build_name != 'aarch64'
-        run: |
-          CUDA_PATH="/usr/local/cuda"
-          CUDA_BIN_PATH="/usr/local/cuda/bin"
-          INSTALLER=cuda-repo-ubuntu1804-11-6-local_11.6.1-510.47.03-1_amd64.deb
-          wget https://developer.download.nvidia.com/compute/cuda/11.6.1/local_installers/${INSTALLER}
-          sudo dpkg -i ${INSTALLER}
-          sudo apt-key add /var/cuda-repo-ubuntu1804-11-6-local/7fa2af80.pub
-          sudo apt update -qq
-          sudo apt install -y cuda
-          sudo apt clean
-          CUDACXX=/usr/local/cuda/bin/nvcc
-          /usr/local/cuda/bin/nvcc --version
+       - name: Install CUDA
+         if: matrix.build_name != 'aarch64'
+         run: |
+            CUDA_PATH="/usr/local/cuda-11.7"
+            CUDA_BIN_PATH="${CUDA_PATH}/bin"
+            INSTALLER=cuda_11.7.0-1_amd64.deb
+        
+            wget https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/${INSTALLER}
+            sudo dpkg -i ${INSTALLER}
+        
+            sudo cp /var/cuda-repo-ubuntu2204-11-7-local/*-keyring.gpg /usr/share/keyrings/
+            sudo apt update -qq
+            sudo apt install -y cuda-toolkit-11-7
+            sudo apt clean
+        
+            ${CUDA_BIN_PATH}/nvcc --version
 
       - name: Install Dependencies
         if: matrix.build_name != 'aarch64'
