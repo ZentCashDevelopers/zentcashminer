@@ -131,8 +131,8 @@ jobs:
     name: macOS
     runs-on: macos-15-intel
     env:
-      CC: /usr/local/opt/llvm@8/bin/clang
-      CXX: /usr/local/opt/llvm@8/bin/clang++
+      CC: /usr/local/opt/llvm@15/bin/clang
+      CXX: /usr/local/opt/llvm@15/bin/clang++
       LABEL: osx
     steps:
       - uses: actions/checkout@v7
@@ -143,7 +143,7 @@ jobs:
       - name: Dependencies
         run: |
           brew install openssl || brew upgrade openssl
-          brew install --force boost llvm@8
+          brew install --force boost llvm@15
           brew link --force openssl
           ln -s /usr/local/opt/openssl/include/openssl /usr/local/include
 
