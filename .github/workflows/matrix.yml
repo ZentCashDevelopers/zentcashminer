@@ -60,9 +60,9 @@ jobs:
            sudo update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-8  1000
            clang --version         
 
-       - name: Install CUDA
-         if: matrix.build_name != 'aarch64'
-         run: |
+      - name: Install CUDA
+        if: matrix.build_name != 'aarch64'
+        run: |
             CUDA_PATH="/usr/local/cuda-11.7"
             CUDA_BIN_PATH="${CUDA_PATH}/bin"
             INSTALLER=cuda_11.7.0-1_amd64.deb
