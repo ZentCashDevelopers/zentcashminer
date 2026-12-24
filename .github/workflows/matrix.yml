@@ -218,7 +218,7 @@ jobs:
       - name: Install CUDA
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
-          choco install cuda --version=11.6.0.51123
+          choco install cuda --version=11.5.0.49613
           refreshenv
 
       - name: Install OpenSSL
@@ -229,7 +229,7 @@ jobs:
 
       - name: Compile
         run: |         
-          copy 'C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v11.6\extras\visual_studio_integration\MSBuildExtensions\*' 'C:\Program Files (x86)\Microsoft Visual Studio\2019\Enterprise\MSBuild\Microsoft\VC\v160\BuildCustomizations'
+          copy 'C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v11.5\extras\visual_studio_integration\MSBuildExtensions\*' 'C:\Program Files (x86)\Microsoft Visual Studio\2019\Enterprise\MSBuild\Microsoft\VC\v160\BuildCustomizations'
           ./scripts/win-install.bat
 
       - name: Prepare for Deploy
