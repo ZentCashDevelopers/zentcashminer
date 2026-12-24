@@ -44,7 +44,7 @@ jobs:
     env:
       LABEL: ${{ matrix.label }}
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
 
       - name: Fetch submodules
         run: git submodule update --init --recursive
@@ -131,7 +131,7 @@ jobs:
 
       - name: Upload to GH Release
         if: github.event_name == 'release' && github.repository == 'ZentCashDevelopers/zentcashminer' && matrix.deployable
-        uses: actions/upload-release-asset@v1.0.1
+        uses: alexellis/upload-assets@0.4.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
@@ -142,7 +142,7 @@ jobs:
 
       # Upload to GH Actions Artifacts
       - name: Upload To GH Artifacts
-        uses: actions/upload-artifact@v1.0.0
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ steps.before_deploy.outputs.binary_name }}
           path: ./build/${{ steps.before_deploy.outputs.binary_name }}
@@ -156,7 +156,7 @@ jobs:
       CXX: /usr/local/opt/llvm@8/bin/clang++
       LABEL: osx
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
 
       - name: Fetch submodules
         run: git submodule update --init --recursive
@@ -203,7 +203,7 @@ jobs:
 
       - name: Upload to GH Release
         if: github.event_name == 'release' && github.repository == 'ZentCashDevelopers/zentcashminer'
-        uses: actions/upload-release-asset@v1.0.1
+        uses: alexellis/upload-assets@0.4.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
@@ -213,7 +213,7 @@ jobs:
           asset_content_type: application/gzip
 
       - name: Upload To GH Artifacts
-        uses: actions/upload-artifact@v1.0.0
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ steps.before_deploy.outputs.binary_name }}
           path: ./build/${{ steps.before_deploy.outputs.binary_name }}
@@ -224,9 +224,9 @@ jobs:
     env:
       LABEL: windows
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
 
-      - uses: actions/cache@v2
+      - uses: actions/cache@v7
         id: cache
         with:
           path: |
@@ -271,7 +271,7 @@ jobs:
 
       - name: Upload to GH Release
         if: github.event_name == 'release' && github.repository == 'ZentCashDevelopers/zentcashminer'
-        uses: actions/upload-release-asset@v1.0.1
+        uses: alexellis/upload-assets@0.4.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
@@ -281,7 +281,7 @@ jobs:
           asset_content_type: application/zip
 
       - name: Upload To GH Artifacts
-        uses: actions/upload-artifact@v1.0.0
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ steps.before_deploy.outputs.binary_name }}
           path: ./build/Release/${{ steps.before_deploy.outputs.binary_name }}
