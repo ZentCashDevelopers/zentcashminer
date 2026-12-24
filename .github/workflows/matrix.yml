@@ -205,18 +205,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/cache@v6.1.0
-        id: cache
-        with:
-          path: |
-            C:\Program Files\NVIDIA GPU Computing Toolkit\
-          key: ${{ runner.os }}-${{ hashFiles('**/lockfiles') }}
-
       - name: Fetch submodules
         run: git submodule update --init --recursive
 
       - name: Install CUDA
-        if: steps.cache.outputs.cache-hit != 'true'
         run: |
           choco install cuda --version=11.5.0.49613
           refreshenv
