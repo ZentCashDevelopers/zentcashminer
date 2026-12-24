@@ -202,6 +202,7 @@ jobs:
     runs-on: windows-2022
     env:
       LABEL: windows
+
     steps:
       - uses: actions/checkout@v7
 
@@ -209,20 +210,42 @@ jobs:
         run: git submodule update --init --recursive
 
       - name: Install CUDA
+        shell: pwsh
         run: |
-          choco install cuda --version=11.5.0.49613
-          refreshenv
+          choco install cuda --version=11.5.0.49613 -y
+
+          $cuda = "C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v11.5"
+
+          "CUDA_PATH=$cuda" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CUDA_PATH_V11_5=$cuda" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "$cuda\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Check CUDA
+        shell: pwsh
+        run: |
+          nvcc --version
+          echo $env:CUDA_PATH
 
       - name: Install OpenSSL
-        run: choco install openssl
+        run: choco install openssl -y
 
       - name: Install CMake
         uses: lukka/get-cmake@latest
 
       - name: Compile
-        run: |         
-          copy 'C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v11.5\extras\visual_studio_integration\MSBuildExtensions\*' 'C:\Program Files (x86)\Microsoft Visual Studio\2019\Enterprise\MSBuild\Microsoft\VC\v160\BuildCustomizations'
-          ./scripts/win-install.bat
+        shell: pwsh
+        run: |
+          $cuda = $env:CUDA_PATH
+
+          $vsPath = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
+
+          $destination = "$vsPath\MSBuild\Microsoft\VC\v170\BuildCustomizations"
+
+          New-Item -ItemType Directory -Force -Path $destination
+
+          Copy-Item "$cuda\extras\visual_studio_integration\MSBuildExtensions\*" $destination -Force
+
+          .\scripts\win-install.bat
 
       - name: Prepare for Deploy
         shell: bash
@@ -230,15 +253,23 @@ jobs:
         env:
           COMMIT_SHA: ${{ github.sha }}
         run: |
-          if [[ "${TAG:5:4}" == "tags" ]]; then export TAG=${TAG:10}; else export TAG=${COMMIT_SHA}; fi
-          cd build
-          cd Release
+          if [[ "${TAG:5:4}" == "tags" ]]; then
+            export TAG=${TAG:10}
+          else
+            export TAG=${COMMIT_SHA}
+          fi
+
+          cd build/Release
+
           rm -rf zentcashminer-cuda-11-${LABEL}-${TAG}
           mkdir zentcashminer-cuda-11-${LABEL}-${TAG}
+
           cp -r zentcashminer.exe ../../README.md zentcashminer-cuda-11-${LABEL}-${TAG}
+
           7z a zentcashminer-cuda-11-${LABEL}-${TAG}.zip zentcashminer-cuda-11-${LABEL}-${TAG}
-          echo ::set-output name=file_name::zentcashminer-cuda-11-${LABEL}-${TAG}.zip
-          echo ::set-output name=binary_name::zentcashminer-cuda-11-${LABEL}-${TAG}
+
+          echo "file_name=zentcashminer-cuda-11-${LABEL}-${TAG}.zip" >> "$GITHUB_OUTPUT"
+          echo "binary_name=zentcashminer-cuda-11-${LABEL}-${TAG}" >> "$GITHUB_OUTPUT"
 
       - name: Upload to GH Release
         if: github.event_name == 'release' && github.repository == 'ZentCashDevelopers/zentcashminer'
