@@ -49,7 +49,7 @@ jobs:
         
             sudo cp /var/cuda-repo-ubuntu2204-11-7-local/*-keyring.gpg /usr/share/keyrings/
             sudo apt update -qq
-            sudo apt install -y cuda-toolkit-11-7
+            sudo apt install -y cuda
             sudo apt clean
         
             ${CUDA_BIN_PATH}/nvcc --version
